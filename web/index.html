@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoTIFF в CesiumJS — Просмотр слоёв</title>
+  <link
+    rel="stylesheet"
+    href="./vendor/cesium-1.132.0/Widgets/widgets.css"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="cesiumContainer" class="cesium-container"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <header class="sidebar-header">
+      <div>
+        <h1>GeoTIFF Viewer</h1>
+      </div>
+      <div class="header-actions">
+        <button
+          type="button"
+          id="resetSizeBtn"
+          class="icon-btn"
+          title="Сбросить размер окна"
+          aria-label="Сбросить размер окна"
+        >
+          ↺
+        </button>
+        <button
+          type="button"
+          id="toggleSidebarBtn"
+          class="icon-btn"
+          title="Свернуть или развернуть панель"
+          aria-label="Свернуть панель"
+        >
+          ⇄
+        </button>
+      </div>
+    </header>
+
+    <div class="sidebar-body">
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>Подложка глобуса</h2>
+        </div>
+        <div class="segmented" role="group" aria-label="Выбор подложки">
+          <button type="button" class="seg-btn active" data-basemap="osm">Карта OSM</button>
+          <button type="button" class="seg-btn" data-basemap="satellite">Спутник</button>
+          <button type="button" class="seg-btn" data-basemap="grid">Сетка</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>Загрузить свой GeoTIFF</h2>
+        </div>
+
+        <div id="uploadDropzone" class="upload-dropzone" tabindex="0">
+          <input
+            type="file"
+            id="geoTiffFileInput"
+            accept=".tif,.tiff"
+            class="sr-only"
+          />
+          <div class="upload-title">Перетащите `.tif` / `.tiff` или выберите файл</div>
+          <div class="upload-sub">
+            Только наши типы: <span>thermal</span>, <span>elevation</span>, <span>rgb</span>,
+            <span>rgba</span>, <span>grayscale</span>, <span>multispectral</span>
+          </div>
+          <div class="upload-controls">
+            <select id="uploadKindSelect" class="kind-select" aria-label="Тип отображения">
+              <option value="auto">Тип: авто</option>
+              <option value="thermal">thermal (тепло)</option>
+              <option value="elevation">elevation (рельеф)</option>
+              <option value="rgb">rgb</option>
+              <option value="rgba">rgba</option>
+              <option value="grayscale">grayscale</option>
+              <option value="multispectral">multispectral</option>
+            </select>
+            <button type="button" id="pickGeoTiffBtn" class="primary-btn">
+              Выбрать файл
+            </button>
+          </div>
+        </div>
+
+        <div id="uploadStatus" class="status-banner hidden"></div>
+        <ul id="localLayerList" class="layer-list"></ul>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>Каталог слоёв</h2>
+          <button type="button" id="refreshCatalogBtn" class="ghost-btn" title="Перечитать catalog.json">
+            Обновить
+          </button>
+        </div>
+
+        <div id="catalogStatus" class="status-banner hidden"></div>
+
+        <ul id="layerList" class="layer-list"></ul>
+      </section>
+
+      <section class="panel-section" id="activeLayerControls">
+        <div class="section-head">
+          <h2>Активный слой</h2>
+          <span id="activeLayerBadge" class="badge badge-muted">не выбран</span>
+        </div>
+
+        <div class="control-row">
+          <label for="opacitySlider">
+            Прозрачность: <strong id="opacityValue">100%</strong>
+          </label>
+          <input
+            type="range"
+            id="opacitySlider"
+            min="0"
+            max="100"
+            value="100"
+            disabled
+          />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="footprintToggle" checked />
+          <span>Показывать границы снимка (bbox)</span>
+        </label>
+
+        <div class="active-actions">
+          <button type="button" id="flyToActiveBtn" class="primary-btn" disabled>
+            Перейти к снимку
+          </button>
+          <button type="button" id="hideActiveBtn" class="secondary-btn" disabled>
+            Скрыть слой
+          </button>
+        </div>
+
+        <p id="layerHint" class="hint-text"></p>
+      </section>
+
+      <section class="panel-section metrics-section">
+        <div class="section-head">
+          <h2>Метрики для защиты</h2>
+          <button type="button" id="resetMetricsBtn" class="ghost-btn">Сброс</button>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label" id="metricFirstLabel">Первый тайл</span>
+            <span class="metric-value" id="metricTtft">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label" id="metricCountLabel">Тайлов загружено</span>
+            <span class="metric-value" id="metricTiles">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Объём загрузки</span>
+            <span class="metric-value" id="metricBytes">0 КБ</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Очередь рендера</span>
+            <span class="metric-value" id="metricQueue">0</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="resize-edge-right" id="resizeRight" title="Потяните, чтобы изменить ширину"></div>
+    <div class="resize-edge-bottom" id="resizeBottom" title="Потяните, чтобы изменить высоту"></div>
+    <div class="resize-corner" id="resizeCorner" title="Потяните, чтобы изменить размер (двойной клик — сброс)"></div>
+  </aside>
+
+  <footer class="hud-bar" id="hudBar">
+    <span>Курсор: <strong id="hudCoords">—</strong></span>
+    <span>Высота: <strong id="hudAltitude">—</strong></span>
+    <span>Зум ≈ <strong id="hudZoom">—</strong></span>
+  </footer>
+
+  <script src="./vendor/cesium-1.132.0/Cesium.js"></script>
+  <script src="./vendor/proj4.js"></script>
+  <script src="./vendor/geotiff.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

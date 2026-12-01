@@ -1,0 +1,62 @@
+[
+  {
+    "id": "111",
+    "title": "111",
+    "kind": "elevation",
+    "layerUrl": "tiles/111/layer.json"
+  },
+  {
+    "id": "luchanovo-p3-dem-elev",
+    "title": "Luchanovo_p3_DEM_elev",
+    "kind": "elevation",
+    "layerUrl": "tiles/luchanovo-p3-dem-elev/layer.json"
+  },
+  {
+    "id": "p376-2207-magadannatalka-dem-1-8",
+    "title": "P376_2207_MagadanNatalka_DEM-1-8",
+    "kind": "elevation",
+    "layerUrl": null
+  },
+  {
+    "id": "mong-50cm-dem-1-0",
+    "title": "mong_50cm_DEM-1-0",
+    "kind": "elevation",
+    "layerUrl": "tiles/mong-50cm-dem-1-0/layer.json"
+  },
+  {
+    "id": "thermal",
+    "title": "Thermal_Gray",
+    "kind": "thermal",
+    "layerUrl": "tiles/thermal/layer.json"
+  },
+  {
+    "id": "15-10-cir",
+    "title": "15 квартал 10 выдел ОРТО CIR",
+    "kind": "rgba",
+    "layerUrl": "tiles/15-10-cir/layer.json"
+  },
+  {
+    "id": "3bands",
+    "title": "3bands",
+    "kind": "rgba",
+    "layerUrl": "tiles/3bands/layer.json"
+  },
+  {
+    "id": "p122-1805-banjaluka-ortho-2-14",
+    "title": "P122_1805_Banjaluka_ortho-2-14",
+    "kind": "rgba",
+    "layerUrl": "tiles/p122-1805-banjaluka-ortho-2-14/layer.json"
+  },
+  {
+    "id": "micasence-rededge",
+    "title": "Micasence_REDEDGE",
+    "kind": "multispectral",
+    "layerUrl": "tiles/micasence-rededge/layer.json"
+  },
+  {
+    "id": "sequoia-sample-geotiff-01",
+    "title": "Sequoia_Sample_GEOTIFF_01",
+    "kind": "multispectral",
+    "layerUrl": "tiles/sequoia-sample-geotiff-01/layer.json"
+  }
+]
